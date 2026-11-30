@@ -42,6 +42,19 @@ These variables get passed on to `modules/deploy_helm` and `modules/setup_addnl_
 Note that the kubernetes and helm providers are automatically specified to use your `~/.kube/config` file by default, when using the context created by the kind cluster.
 
 
+### Testing another agent image
+
+By default the suite runs the agent image that `charts/agent/values.yaml` pins. These optional variables replace it in every agent workload (`cluster-events`, `cluster-metrics`, `prometheus-scraper`, `node-logs-metrics`, `monitor`, `forwarder` and `gateway`). An empty value keeps the chart's:
+```
+agent_image_repository  = "observeinc/observe-agent"
+agent_image_tag         = "candidate"
+agent_image_pull_policy = "Never"                   # Always, IfNotPresent or Never
+agent_image_archive     = "/tmp/observe-agent.tar"  # Optional docker save archive
+```
+
+`modules/setup_kind_cluster` loads `agent_image_archive` into every node with `kind load image-archive`, so it needs the `kind` CLI, and the image must match the nodes' platform. When the image is overridden, `test_basic.py` checks that every container in the namespace uses these values.
+
+
 ### Local sandboxing
 
 To manually setup a kind cluster and install the helm chart WITHOUT running tests, refer to [local sandbox module](modules/local_sandbox/README.md)

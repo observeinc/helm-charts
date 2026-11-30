@@ -25,3 +25,17 @@ resource "kind_cluster" "cluster" {
     }
   }
 }
+
+# The kind provider can't load images, so this needs the kind CLI.
+resource "terraform_data" "agent_image" {
+  count            = var.agent_image_archive == "" ? 0 : 1
+  triggers_replace = [kind_cluster.cluster.id, var.agent_image_archive]
+
+  provisioner "local-exec" {
+    command = "kind load image-archive \"$ARCHIVE\" --name \"$CLUSTER\""
+    environment = {
+      ARCHIVE = var.agent_image_archive
+      CLUSTER = kind_cluster.cluster.name
+    }
+  }
+}
