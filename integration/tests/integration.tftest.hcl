@@ -55,7 +55,8 @@ run "test_basic" {
   variables {
     command = "pytest ./scripts/test_basic.py --tags ${run.deploy_helm.helm_chart_agent_test_values_file}"
     env_vars = {
-      HELM_NAMESPACE = run.deploy_helm.helm_chart_agent_test_namespace
+      HELM_NAMESPACE        = run.deploy_helm.helm_chart_agent_test_namespace
+      AGENT_IMAGE_OVERRIDES = jsonencode(run.deploy_helm.agent_image_overrides)
     }
   }
 
