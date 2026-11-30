@@ -4,7 +4,7 @@ locals {
   # Every collector subchart of the agent chart runs the agent image.
   agent_workloads = [
     for dependency in yamldecode(file("${local.local_chart}/Chart.yaml")).dependencies :
-    dependency.alias if dependency.name == "opentelemetry-collector"
+    try(dependency.alias, dependency.name) if dependency.name == "opentelemetry-collector"
   ]
   agent_image_overrides = {
     for key, value in {
