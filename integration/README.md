@@ -54,6 +54,47 @@ agent_image_archive     = "/tmp/observe-agent.tar"  # Optional docker save archi
 
 `modules/setup_kind_cluster` loads `agent_image_archive` into every node with `kind load image-archive`, so it needs the `kind` CLI, and the image must match the nodes' platform. When the image is overridden, `test_basic.py` checks that every container in the namespace uses these values.
 
+The workflow `.github/workflows/tests-integration.yaml` takes the same values as inputs. A manual run (`workflow_dispatch`) takes `agent_image_repository`, `agent_image_tag` and `agent_image_pull_policy`, to test a published image.
+
+#### Calling the workflow
+
+Another workflow can run the suite on an image it built, through `workflow_call`:
+```yaml
+jobs:
+  agent-image:
+    runs-on: ubuntu-latest
+    steps:
+      # Build observeinc/observe-agent:candidate for linux/amd64 first.
+      - run: docker save observeinc/observe-agent:candidate -o observe-agent.tar
+      - uses: actions/upload-artifact@v7
+        with:
+          name: observe-agent-image
+          path: observe-agent.tar
+          retention-days: 1
+
+  helm-charts:
+    needs: agent-image
+    permissions:
+      contents: read
+    uses: observeinc/helm-charts/.github/workflows/tests-integration.yaml@main
+    with:
+      agent_image_artifact: observe-agent-image
+      agent_image_repository: observeinc/observe-agent
+      agent_image_tag: candidate
+    secrets:
+      OBSERVE_URL: ${{ secrets.OBSERVE_URL }}
+      OBSERVE_TOKEN: ${{ secrets.OBSERVE_TOKEN }}
+```
+
+- **Inputs**, all optional strings:
+  - `agent_image_repository`, `agent_image_tag` and `agent_image_pull_policy`, as above.
+  - `agent_image_artifact`: the name of an artifact uploaded earlier in the same workflow run. With it, `agent_image_repository` and `agent_image_tag` are required, and the pull policy is always `Never`.
+- **Artifact**: exactly one uncompressed `.tar` file written by `docker save`, holding a `linux/amd64` image. Before the tests, the job checks that the archive's `manifest.json` lists `<agent_image_repository>:<agent_image_tag>` the way `docker save` writes it, for example `observeinc/observe-agent:candidate`.
+- **Secrets**, both required: `OBSERVE_URL`, the collection URL, and `OBSERVE_TOKEN`, an ingest token for it. The agent exports to them and `test_logs.py` fails on any error the agent logs, so they must accept the data.
+- **Permissions**: the workflow asks only for `contents: read`, so the calling job must grant at least that.
+- **Version**: the jobs test the helm-charts commit that `uses:` resolves to, including its chart. The `branch` input applies only to manual runs.
+- **Results**: the same four matrix jobs as on pull requests report as `<calling job> / ns-<namespace>+values-<file>`. They upload JUnit results as `results-ns-<namespace>+values-<file>` artifacts, so a workflow run can call this workflow only once.
+
 
 ### Local sandboxing
 
