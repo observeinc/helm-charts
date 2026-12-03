@@ -27,11 +27,28 @@ jobs:
       - name: Build deps
         run: |
           make build-deps
+      # chart-releaser reads RELEASE-NOTES.md from each packaged chart. Without the file, the release
+      # body falls back to the chart description.
+      - name: Write release notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for chart_yaml in charts/*/Chart.yaml; do
+            chart=$(basename "$(dirname "$chart_yaml")")
+            tag="$chart-$(yq '.version' "$chart_yaml")"
+            if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+              continue
+            fi
+            if ! ./release_notes.sh "$chart" > "charts/$chart/RELEASE-NOTES.md"; then
+              rm -f "charts/$chart/RELEASE-NOTES.md"
+              echo "::warning::Could not write release notes for $tag"
+            fi
+          done
       - name: Run chart-releaser
         uses: helm/chart-releaser-action@v1.7.0
         with:
           charts_dir: charts
         env:
           CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-          CR_GENERATE_RELEASE_NOTES: true
+          CR_RELEASE_NOTES_FILE: RELEASE-NOTES.md
           CR_SKIP_EXISTING: true

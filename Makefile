@@ -87,6 +87,11 @@ bump-version:
 		fi; \
 	done
 
+# Previews the release notes for a chart's version on the current branch: make release-notes CHART=agent
+.PHONY: release-notes
+release-notes:
+	@./release_notes.sh $(CHART)
+
 .PHONY: pre-commit
 pre-commit:
 	pre-commit run --show-diff-on-failure --color=always --all-files
