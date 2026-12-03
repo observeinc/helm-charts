@@ -10,7 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # Keep the helm-docs version in sync with update-deps.yml.
       - uses: gabe565/setup-helm-docs-action@v1
+        with:
+          version: v1.15.1
       - uses: pre-commit/action@v3.0.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

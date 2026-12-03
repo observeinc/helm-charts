@@ -6,7 +6,7 @@ Observe agent proxy (for testing only, do not use)
 
 ## Maintainers
 
-| Name | Email | Url |
+| Name | Email | URL |
 | ---- | ------ | --- |
 | Observe | <support@observeinc.com> |  |
 

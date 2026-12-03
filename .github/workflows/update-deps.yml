@@ -27,6 +27,8 @@ jobs:
       - name: Run helm-docs
         uses: losisin/helm-docs-github-action@v2
         with:
+          # Keep the helm-docs version in sync with pre-commit.yml.
+          version: v1.15.1
           git-push: false
 
       # Use Peter Evans Pull Request Action to create a pull request
