@@ -36,7 +36,7 @@ This service is an *OpenTelemetryCollector*, a custom resource that is managed b
 
 ## Maintainers
 
-| Name | Email | Url |
+| Name | Email | URL |
 | ---- | ------ | --- |
 | Observe | <support@observeinc.com> |  |
 
