@@ -5,6 +5,7 @@ on:
     paths:
       - charts/agent/Chart.yaml
       - scripts/agent_release_notes/**
+      - scripts/chart_release_notes/**
       - .github/workflows/preview-agent-release-notes.yml
   workflow_dispatch:
     inputs:
@@ -40,4 +41,6 @@ jobs:
           GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
           TAG: "${{ inputs.tag }}"
         run: |
+          python3 scripts/chart_release_notes/chart_release_notes.py agent ${TAG:+--tag "$TAG"} >> "$GITHUB_STEP_SUMMARY"
+          echo >> "$GITHUB_STEP_SUMMARY"
           python3 scripts/agent_release_notes/agent_release_notes.py --agent-repo observe-agent ${TAG:+--tag "$TAG"} >> "$GITHUB_STEP_SUMMARY"
