@@ -63,7 +63,7 @@ make_testable() {
     .service.extensions = [] |
     .service.telemetry = {\"metrics\": {\"level\": \"none\"}, \"logs\": {\"level\": \"warn\"}} |
     $pipelines |
-    (.service.pipelines[].processors) |= map(select(test(\"^(k8sattributes|tail_sampling)\") | not))
+    (.service.pipelines[].processors) |= map(select(test(\"^(k8sattributes|tail_sampling|adaptive_tail_sampling)\") | not))
   " "$config" > "$out/collector.yaml"
 }
 
