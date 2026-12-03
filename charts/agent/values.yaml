@@ -313,7 +313,7 @@ gatewayDeployment:
   # -- (bool) Whether to enable the gateway deployment. The gateway is responsible for sampling and traces before sending them to Observe.
   enabled: false
   traceSampling:
-    # -- (bool) Whether to enable trace sampling. Sampling will only occur if the gateway deployment is enabled. See https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor#tail-sampling-processor
+    # -- (bool) Whether to enable trace sampling. Sampling will only occur if the gateway deployment is enabled. Cannot be combined with `gatewayDeployment.adaptiveTailSampling.enabled`. See https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor#tail-sampling-processor
     enabled: true
     # -- (object) Full configuration for the tail sampling processor. See https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor
     config:
@@ -327,6 +327,28 @@ gatewayDeployment:
         - name: sample-probabilistically-10-percent
           type: probabilistic
           probabilistic: {sampling_percentage: 10}
+  adaptiveTailSampling:
+    # -- (bool) Whether to enable adaptive tail sampling using the `adaptive_tail_sampling` processor (alpha, requires Observe Agent >= v2.20.0). Sampling will only occur if the gateway deployment is enabled. Cannot be combined with `gatewayDeployment.traceSampling.enabled`. See https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/adaptivetailsamplingprocessor#adaptive-tail-sampling-processor
+    enabled: false
+    # -- (object) Full configuration for the adaptive tail sampling processor. See https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/adaptivetailsamplingprocessor#configuration
+    config:
+      # -- (list) Ordered first-match list of sampling rules to apply. A rule with no conditions acts as a catch-all. See https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/adaptivetailsamplingprocessor#rules
+      rules:
+        # Send all traces with an error span to Observe
+        - name: retain-all-errors
+          conditions:
+            - span.status.code == STATUS_CODE_ERROR
+          sampler:
+            type: always_sample
+        # Adaptively sample ~10% of all other traces per root (service, route, status)
+        - name: default-adaptive-percentage
+          sampler:
+            type: adaptive_percentage
+            goal_percentage: 10
+            fingerprint_attributes:
+              - root.resource.attributes["service.name"]
+              - root.span.attributes["http.route"]
+              - root.span.attributes["observe.status_code"]
 
 agent:
   config:
