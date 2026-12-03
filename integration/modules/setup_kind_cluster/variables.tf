@@ -9,3 +9,10 @@ variable "kind_cluster_config_path" {
   description = "The location where this cluster's kubeconfig will be saved to."
   default     = "~/.kube/config"
 }
+
+variable "agent_image_archive" {
+  type        = string
+  description = "Path to a docker save archive to load into every node. Empty loads nothing."
+  default     = ""
+  nullable    = false
+}

@@ -3,6 +3,7 @@
 import pytest
 import base64
 import json, yaml
+import os
 import re
 
 @pytest.mark.tags(
@@ -54,6 +55,32 @@ def test_pods_state(kube_client, helm_config):
     # Assert that all pods are running
     assert all_running, f"Some pods are not running: {', '.join([f'{name} ({phase})' for name, phase in not_running_pods])}"
     print("All pods are running in the namespace:", helm_config['namespace'])
+
+
+@pytest.mark.tags(
+        "default.yaml",
+        "node_affinity.yaml",
+        "node_taint.yaml")
+def test_agent_image(kube_client, helm_config):
+    """
+    When the suite overrides the agent image, check that every container in the
+    namespace uses the overridden values. AGENT_IMAGE_OVERRIDES is a JSON object
+    with any of the keys repository, tag and pullPolicy.
+    """
+    overrides = json.loads(os.getenv("AGENT_IMAGE_OVERRIDES") or "{}")
+    if not overrides:
+        pytest.skip("The suite runs the chart's agent image")
+
+    pods = kube_client.list_namespaced_pod(namespace=helm_config['namespace']).items
+    assert pods, f"No pods found in namespace '{helm_config['namespace']}'"
+    for pod in pods:
+        for container in pod.spec.containers:
+            repository, tag = container.image.rsplit(":", 1)
+            actual = {"repository": repository, "tag": tag, "pullPolicy": container.image_pull_policy}
+            for key, expected in overrides.items():
+                assert actual[key] == expected, \
+                    f"Container {container.name} of pod {pod.metadata.name} has {key} '{actual[key]}', expected '{expected}'"
+    print(f"All containers use the overridden agent image values {overrides}")
 
 
 @pytest.mark.tags(
