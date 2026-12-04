@@ -230,6 +230,8 @@ application:
       - deployment.environment.name
       - k8s.pod.name
       - k8s.namespace.name
+      - container.id
+      - host.name
     # -- (list) List of span attributes to include as dimensions for RED metrics. See https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/connector/spanmetricsconnector#overview
     spanDimensions:
       - peer.db.name

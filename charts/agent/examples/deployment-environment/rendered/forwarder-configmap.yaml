@@ -16,6 +16,8 @@ data:
           - name: deployment.environment.name
           - name: k8s.pod.name
           - name: k8s.namespace.name
+          - name: container.id
+          - name: host.name
           - name: peer.db.name
           - name: peer.messaging.system
           - name: otel.status_description
@@ -30,6 +32,8 @@ data:
           - deployment.environment.name
           - k8s.pod.name
           - k8s.namespace.name
+          - container.id
+          - host.name
         spanmetrics/summary:
           aggregation_temporality: AGGREGATION_TEMPORALITY_DELTA
           dimensions:
@@ -276,8 +280,8 @@ data:
         transform/fix_red_metrics_resource_attributes:
           error_mode: ignore
           metric_statements:
-          - keep_matching_keys(resource.attributes, "^(service.name|service.namespace|service.version|deployment.environment.name|k8s.pod.name|k8s.namespace.name)")
-          - delete_matching_keys(datapoint.attributes, "^(service.name|service.namespace|service.version|deployment.environment.name|k8s.pod.name|k8s.namespace.name)")
+          - keep_matching_keys(resource.attributes, "^(service.name|service.namespace|service.version|deployment.environment.name|k8s.pod.name|k8s.namespace.name|container.id|host.name)")
+          - delete_matching_keys(datapoint.attributes, "^(service.name|service.namespace|service.version|deployment.environment.name|k8s.pod.name|k8s.namespace.name|container.id|host.name)")
           - set(datapoint.attributes["otel.status_code"], "OK") where datapoint.attributes["status.code"]
             == "STATUS_CODE_OK"
           - set(datapoint.attributes["otel.status_code"], "ERROR") where datapoint.attributes["status.code"]
