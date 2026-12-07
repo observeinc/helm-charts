@@ -12,6 +12,9 @@ traces/spanmetrics:
     - filter/drop_non_apm_spans
     {{- end }}
     - k8sattributes
+    {{- if and (not .Values.gatewayDeployment.enabled) (ne .Values.nodeless.hostingPlatform "fargate") }}
+    - resourcedetection/cloud
+    {{- end }}
     - transform/shape_spans_for_red_metrics
     - transform/add_span_status_code
     - groupbyattrs/peers

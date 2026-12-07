@@ -440,6 +440,7 @@ data:
             - filter/drop_long_spans
             - filter/drop_non_apm_spans
             - k8sattributes
+            - resourcedetection/cloud
             - transform/shape_spans_for_red_metrics
             - transform/add_span_status_code
             - groupbyattrs/peers
