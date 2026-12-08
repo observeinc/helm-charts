@@ -484,6 +484,9 @@ alternateConfig:
                 prometheus:
                   host: ${env:MY_POD_IP}
                   port: 8888
+                  without_units: false
+                  without_type_suffix: false
+                  without_scope_info: false
     extensions:
       - health_check
       - cgroupruntime
