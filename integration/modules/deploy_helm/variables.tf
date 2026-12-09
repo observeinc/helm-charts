@@ -32,3 +32,29 @@ variable "observe_token" {
   sensitive   = true
   description = "Observe Token for Datastream for agent helm-chart to send data to. Eg: ds1....23AB"
 }
+
+variable "agent_image_repository" {
+  type        = string
+  default     = ""
+  nullable    = false
+  description = "Agent image repository for every agent workload. Empty keeps the chart's"
+}
+
+variable "agent_image_tag" {
+  type        = string
+  default     = ""
+  nullable    = false
+  description = "Agent image tag for every agent workload. Empty keeps the chart's"
+}
+
+variable "agent_image_pull_policy" {
+  type        = string
+  default     = ""
+  nullable    = false
+  description = "Agent image pull policy for every agent workload: Always, IfNotPresent or Never. Empty keeps the chart's"
+
+  validation {
+    condition     = contains(["", "Always", "IfNotPresent", "Never"], var.agent_image_pull_policy)
+    error_message = "agent_image_pull_policy must be empty, Always, IfNotPresent or Never."
+  }
+}

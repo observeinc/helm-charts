@@ -12,6 +12,13 @@ The modules takes in the following required variables:
 - observe_token
   - Token for helm chart to send data
 
+These optional variables replace the agent image in every agent workload. An empty value keeps the chart's:
+
+- agent_image_repository
+- agent_image_tag
+- agent_image_pull_policy
+  - Always, IfNotPresent or Never
+
 
 
 ### provider

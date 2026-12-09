@@ -27,3 +27,8 @@ output "helm_chart_agent_test_values_file" {
   description = "Which values file was used"
   value       = var.helm_chart_agent_test_values_file
 }
+
+output "agent_image_overrides" {
+  description = "Image values set on every agent workload, keyed repository, tag and pullPolicy"
+  value       = local.agent_image_overrides
+}
