@@ -2,7 +2,7 @@ apiVersion: v2
 name: agent
 description: Chart to install K8s collection stack based on Observe Agent
 type: application
-version: 0.97.6
+version: 0.97.7
 appVersion: "2.19.2"
 dependencies:
   - name: opentelemetry-collector
