@@ -5,5 +5,5 @@
 # collectorVersion, and the OSS collector examples workflow fails when either drifts.
 repository: https://open-telemetry.github.io/opentelemetry-helm-charts
 name: opentelemetry-collector
-version: 0.155.0
-collectorVersion: 0.151.0
+version: 0.183.2
+collectorVersion: 0.165.0

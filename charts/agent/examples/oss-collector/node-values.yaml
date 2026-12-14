@@ -3,12 +3,12 @@
 # GENERATED FILE, DO NOT EDIT. Run "make generate-examples" to regenerate it from the Observe
 # Agent Helm chart (see scripts/README.md).
 #
-# Values for the opentelemetry-collector Helm chart 0.155.0, running otelcol-contrib 0.151.0, the
+# Values for the opentelemetry-collector Helm chart 0.183.2, running otelcol-contrib 0.165.0, the
 # collector version of the Observe Agent the values are generated from. Create the observe-collector
 # Secret (see README.md), then:
 #
 #   helm install observe-node opentelemetry-collector --repo https://open-telemetry.github.io/opentelemetry-helm-charts \
-#     --version 0.155.0 --namespace observe --values node-values.yaml
+#     --version 0.183.2 --namespace observe --values node-values.yaml
 #
 # The collector reads these variables from the observe-collector Secret:
 #   DEPLOYMENT_ENVIRONMENT   Fallback deployment.environment.name for telemetry that does not set one
@@ -19,7 +19,7 @@
 mode: daemonset
 image:
   repository: otel/opentelemetry-collector-contrib
-  tag: 0.151.0
+  tag: 0.165.0
 command:
   extraArgs:
     - --feature-gates=+exporter.prometheusremotewritexporter.EnableMultipleWorkers
