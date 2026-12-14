@@ -1,4 +1,5 @@
 *.tgz
+charts/*/RELEASE-NOTES.md
 demo
 .kubeconfig
 .idea

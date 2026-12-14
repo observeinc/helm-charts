@@ -87,6 +87,22 @@ bump-version:
 		fi; \
 	done
 
+.PHONY: test-scripts
+test-scripts:
+	python3 -m unittest discover scripts/agent_release_notes
+	python3 -m unittest discover scripts/chart_release_notes
+
+# Previews a chart's release notes without editing any release: make release-notes CHART=agent [TAG=agent-0.97.4]
+# The agent chart also needs an observe-agent checkout with its tags, at AGENT_REPO.
+AGENT_REPO ?= ../observe-agent
+.PHONY: release-notes
+release-notes:
+	@python3 scripts/chart_release_notes/chart_release_notes.py $(CHART) $(if $(TAG),--tag $(TAG))
+	@if [ "$(CHART)" = agent ]; then \
+		echo; \
+		python3 scripts/agent_release_notes/agent_release_notes.py --agent-repo $(AGENT_REPO) $(if $(TAG),--tag $(TAG)); \
+	fi
+
 .PHONY: pre-commit
 pre-commit:
 	pre-commit run --show-diff-on-failure --color=always --all-files
