@@ -1,0 +1,52 @@
+# Example: enable the gateway deployment with the adaptive_tail_sampling processor
+# (alpha, requires Observe Agent >= v2.20.0) instead of the default tail_sampling
+# processor. RED metrics remain enabled so they are computed on 100% of spans
+# before sampling.
+#
+# Rules are evaluated first-match; a rule with no conditions acts as a catch-all.
+# Keep fingerprint_attributes low-cardinality (e.g. root service, route, status)
+# so adaptive samplers stay within their target budget.
+observe:
+  token:
+    create: true
+
+application:
+  REDMetrics:
+    enabled: true
+
+gatewayDeployment:
+  enabled: true
+  traceSampling:
+    enabled: false
+  adaptiveTailSampling:
+    enabled: true
+    config:
+      trace_timeout: 30s
+      decision_delay: 2s
+      num_traces: 50000
+      decision_cache:
+        sampled_cache_size: 50000
+        non_sampled_cache_size: 100000
+      rules:
+        # Cap error traces per service with adaptive_throughput to protect against
+        # error storms (goal_throughput is per gateway replica), or switch to
+        # type: always_sample to retain all errors.
+        - name: sample-errors
+          conditions:
+            - span.status.code == STATUS_CODE_ERROR
+          sampler:
+            type: adaptive_throughput
+            goal_throughput: 100
+            fingerprint_attributes:
+              - root.resource.attributes["service.name"]
+        # Adaptively sample ~10% of remaining traces per root (service, route, status).
+        - name: default-adaptive-percentage
+          sampler:
+            type: adaptive_percentage
+            goal_percentage: 10
+            fingerprint_attributes:
+              - root.resource.attributes["service.name"]
+              - root.span.attributes["http.route"]
+              - root.span.attributes["observe.status_code"]
+            adjustment_interval: 15s
+            weight: 0.5
