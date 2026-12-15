@@ -1,6 +1,10 @@
 {{- define "observe.deployment.gateway.config" -}}
-{{- /* dig, since upgrades with --reuse-values keep values that have no GenAIMetrics. */}}
+{{- /* dig, since upgrades with --reuse-values keep values that have no GenAIMetrics or adaptiveTailSampling. */}}
 {{- $genaiMetrics := dig "GenAIMetrics" "enabled" false .Values.application }}
+{{- $adaptiveTailSampling := dig "adaptiveTailSampling" "enabled" false .Values.gatewayDeployment }}
+{{- if and .Values.gatewayDeployment.traceSampling.enabled $adaptiveTailSampling }}
+  {{- fail "gatewayDeployment.traceSampling.enabled and gatewayDeployment.adaptiveTailSampling.enabled cannot both be true. Set gatewayDeployment.traceSampling.enabled=false to use adaptive tail sampling." }}
+{{- end }}
 
 {{- if or .Values.application.REDMetrics.enabled $genaiMetrics }}
 connectors:
@@ -84,6 +88,10 @@ processors:
   tail_sampling/observe:
 {{ toYaml .Values.gatewayDeployment.traceSampling.config | nindent 4 }}
 {{- end }}
+{{- if $adaptiveTailSampling }}
+  adaptive_tail_sampling/observe:
+{{ toYaml .Values.gatewayDeployment.adaptiveTailSampling.config | nindent 4 }}
+{{- end }}
 
 {{- $traceExporters := (list "otlphttp/observe/forward/trace") -}}
 {{- $logsExporters := (list "otlphttp/observe/base") -}}
@@ -113,6 +121,9 @@ service:
         - attributes/debug_source_gateway
         {{- if .Values.gatewayDeployment.traceSampling.enabled }}
         - tail_sampling/observe
+        {{- end }}
+        {{- if $adaptiveTailSampling }}
+        - adaptive_tail_sampling/observe
         {{- end }}
         {{- if not .Values.agent.config.global.exporters.sendingQueue.batch.enabled }}
         - batch
