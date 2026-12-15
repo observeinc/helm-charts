@@ -3,12 +3,12 @@
 # GENERATED FILE, DO NOT EDIT. Run "make generate-examples" to regenerate it from the Observe
 # Agent Helm chart (see scripts/README.md).
 #
-# Values for the opentelemetry-collector Helm chart 0.155.0, running otelcol-contrib 0.151.0, the
+# Values for the opentelemetry-collector Helm chart 0.183.2, running otelcol-contrib 0.165.0, the
 # collector version of the Observe Agent the values are generated from. Create the observe-collector
 # Secret (see README.md), then:
 #
 #   helm install observe-node opentelemetry-collector --repo https://open-telemetry.github.io/opentelemetry-helm-charts \
-#     --version 0.155.0 --namespace observe --values node-values.yaml
+#     --version 0.183.2 --namespace observe --values node-values.yaml
 #
 # The collector reads these variables from the observe-collector Secret:
 #   DEPLOYMENT_ENVIRONMENT   Fallback deployment.environment.name for telemetry that does not set one
@@ -19,7 +19,7 @@
 mode: daemonset
 image:
   repository: otel/opentelemetry-collector-contrib
-  tag: 0.151.0
+  tag: 0.165.0
 command:
   extraArgs:
     - --feature-gates=+exporter.prometheusremotewritexporter.EnableMultipleWorkers
@@ -124,7 +124,7 @@ service:
   enabled: false
 alternateConfig:
   exporters:
-    otlphttp/observe/base:
+    otlp_http/observe/base:
       compression: zstd
       endpoint: ${env:OBSERVE_COLLECTION_URL}/v2/otel
       headers:
@@ -185,7 +185,7 @@ alternateConfig:
       send_batch_max_size: 4096
       send_batch_size: 4096
       timeout: 5s
-    k8sattributes:
+    k8s_attributes:
       extract:
         labels:
           - from: pod
@@ -272,7 +272,7 @@ alternateConfig:
       override: false
       timeout: 2s
   receivers:
-    filelog:
+    file_log:
       exclude:
         - '**/*.gz'
         - '**/*.tmp'
@@ -299,7 +299,7 @@ alternateConfig:
         max_interval: 30s
       start_at: end
       storage: file_storage
-    hostmetrics:
+    host_metrics:
       collection_interval: 60s
       root_path: /hostfs
       scrapers:
@@ -350,7 +350,7 @@ alternateConfig:
         load: null
         memory: null
         network: null
-    kubeletstats:
+    kubelet_stats:
       auth_type: serviceAccount
       collection_interval: 60s
       endpoint: ${env:K8S_NODE_NAME}:10250
@@ -405,42 +405,42 @@ alternateConfig:
     pipelines:
       logs:
         exporters:
-          - otlphttp/observe/base
+          - otlp_http/observe/base
         processors:
           - memory_limiter
-          - k8sattributes
+          - k8s_attributes
           - batch
           - resourcedetection/cloud
           - resource/observe_common
           - attributes/debug_source_pod_logs
         receivers:
-          - filelog
+          - file_log
       metrics/hostmetrics:
         exporters:
           - prometheusremotewrite/observe
         processors:
           - memory_limiter
-          - k8sattributes
+          - k8s_attributes
           - batch
           - resourcedetection/cloud
           - resource/node_name
           - resource/observe_common
           - attributes/debug_source_hostmetrics
         receivers:
-          - hostmetrics
+          - host_metrics
       metrics/kubeletstats:
         exporters:
           - prometheusremotewrite/observe
         processors:
           - memory_limiter
           - metricstransform/duplicate_k8s_cpu_metrics
-          - k8sattributes
+          - k8s_attributes
           - batch
           - resourcedetection/cloud
           - resource/observe_common
           - attributes/debug_source_kubeletstats_metrics
         receivers:
-          - kubeletstats
+          - kubelet_stats
     telemetry:
       logs:
         encoding: console

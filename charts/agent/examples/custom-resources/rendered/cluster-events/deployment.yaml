@@ -54,7 +54,7 @@ spec:
             - --config=/conf/relay.yaml
           securityContext:
             {}
-          image: "observeinc/observe-agent:2.19.2"
+          image: "observeinc/observe-agent:2.20.0"
           imagePullPolicy: IfNotPresent
           ports:
 
