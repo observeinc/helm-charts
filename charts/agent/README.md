@@ -1,6 +1,6 @@
 # agent
 
-![Version: 0.98.0](https://img.shields.io/badge/Version-0.98.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.20.0](https://img.shields.io/badge/AppVersion-2.20.0-informational?style=flat-square)
+![Version: 0.98.1](https://img.shields.io/badge/Version-0.98.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.20.0](https://img.shields.io/badge/AppVersion-2.20.0-informational?style=flat-square)
 
 Chart to install K8s collection stack based on Observe Agent
 
@@ -501,7 +501,7 @@ This service is an *OpenTelemetryCollector*, a custom resource that is managed b
 | node-logs-metrics.command.extraArgs[0] | string | `"start"` |  |
 | node-logs-metrics.command.extraArgs[1] | string | `"--observe-config=/observe-agent-conf/observe-agent.yaml"` |  |
 | node-logs-metrics.command.extraArgs[2] | string | `"--config=/conf/relay.yaml"` |  |
-| node-logs-metrics.command.extraArgs[3] | string | `"--feature-gates=+exporter.prometheusremotewritexporter.EnableMultipleWorkers"` |  |
+| node-logs-metrics.command.extraArgs[3] | string | `"--feature-gates=+exporter.prometheusremotewritexporter.EnableMultipleWorkers,-receiver.kubeletstats.cpuUsageScrapeBased"` |  |
 | node-logs-metrics.command.name | string | `"observe-agent"` |  |
 | node-logs-metrics.configMap.create | bool | `false` |  |
 | node-logs-metrics.configMap.existingName | string | `"node-logs-metrics"` |  |
