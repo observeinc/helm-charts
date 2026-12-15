@@ -92,6 +92,20 @@ prune() {
   ' "$1"
 }
 
+# rename_deprecated <config file>: renames deprecated component type aliases that upstream
+# opentelemetry-collector chart >= 0.162.0 rewrites automatically when rendering alternateConfig,
+# keeping alternateConfig identical to the rendered ConfigMap and avoiding deprecation warnings.
+rename_deprecated() {
+  yq '
+    with(select(has("receivers")); .receivers |= with_entries(.key |= (sub("^filelog(/|$)", "file_log${1}") | sub("^hostmetrics(/|$)", "host_metrics${1}") | sub("^kubeletstats(/|$)", "kubelet_stats${1}")))) |
+    with(select(has("processors")); .processors |= with_entries(.key |= sub("^k8sattributes(/|$)", "k8s_attributes${1}"))) |
+    with(select(has("exporters")); .exporters |= with_entries(.key |= (sub("^otlp(/|$)", "otlp_grpc${1}") | sub("^otlphttp(/|$)", "otlp_http${1}")))) |
+    (.service.pipelines[].receivers // []) |= map(sub("^filelog(/|$)", "file_log${1}") | sub("^hostmetrics(/|$)", "host_metrics${1}") | sub("^kubeletstats(/|$)", "kubelet_stats${1}")) |
+    (.service.pipelines[].processors // []) |= map(sub("^k8sattributes(/|$)", "k8s_attributes${1}")) |
+    (.service.pipelines[].exporters // []) |= map(sub("^otlp(/|$)", "otlp_grpc${1}") | sub("^otlphttp(/|$)", "otlp_http${1}"))
+  ' "$1"
+}
+
 # chart_values <workload> <container> <config> <variables JSON list> <feature gates> <has service>:
 # prints values for the OpenTelemetry Collector chart that run <config> like the rendered <workload>
 # runs it.
@@ -194,7 +208,8 @@ generate() {
       { echo "error: $output: extension $extension is not in the $configmap ConfigMap" >&2; return 1; }
   done
 
-  prune "$tmp/merged.yaml" "$pipelines" "$extensions" > "$tmp/config.yaml"
+  prune "$tmp/merged.yaml" "$pipelines" "$extensions" > "$tmp/pruned.yaml"
+  rename_deprecated "$tmp/pruned.yaml" > "$tmp/config.yaml"
   if yq -e '.service.pipelines[] | select((.receivers | length) == 0 or (.exporters | length) == 0)' "$tmp/config.yaml" > /dev/null 2>&1; then
     echo "error: $output: a pipeline has no receivers or exporters left after removing connectors with no kept pipeline on the other side" >&2
     return 1

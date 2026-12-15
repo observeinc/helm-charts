@@ -95,6 +95,8 @@ for values in "$OSS_DIR"/*-values.yaml; do
   SERVICEACCOUNT=$tmp/serviceaccount yq '
     (.receivers | select(has("kubeletstats")) | .kubeletstats.auth_type) = "none" |
     (.receivers | select(has("kubeletstats")) | .kubeletstats.k8s_api_config.auth_type) = "kubeConfig" |
+    (.receivers | select(has("kubelet_stats")) | .kubelet_stats.auth_type) = "none" |
+    (.receivers | select(has("kubelet_stats")) | .kubelet_stats.k8s_api_config.auth_type) = "kubeConfig" |
     (.receivers | with_entries(select(.key | test("^k8sobjects(/|$)"))) | .[].auth_type) = "kubeConfig" |
     (.. | select(tag == "!!str" and test("^/var/run/secrets/kubernetes.io/serviceaccount/"))) |= sub("^/var/run/secrets/kubernetes.io/serviceaccount/", strenv(SERVICEACCOUNT) + "/")
   ' "$config" > "$tmp/$name-validate.yaml"

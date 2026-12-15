@@ -87,7 +87,7 @@ service:
   enabled: false
 alternateConfig:
   exporters:
-    otlphttp/observe/entity:
+    otlp_http/observe/entity:
       compression: zstd
       headers:
         authorization: Bearer ${env:OBSERVE_TOKEN}
@@ -570,7 +570,7 @@ alternateConfig:
     pipelines:
       logs/cluster:
         exporters:
-          - otlphttp/observe/entity
+          - otlp_http/observe/entity
         processors:
           - memory_limiter
           - batch
@@ -581,7 +581,7 @@ alternateConfig:
           - k8sobjects/cluster
       logs/objects:
         exporters:
-          - otlphttp/observe/entity
+          - otlp_http/observe/entity
         processors:
           - memory_limiter
           - batch

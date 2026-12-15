@@ -141,7 +141,7 @@ alternateConfig:
         - service.version
         - deployment.environment.name
   exporters:
-    otlphttp/observe/base:
+    otlp_http/observe/base:
       compression: zstd
       endpoint: ${env:OBSERVE_COLLECTION_URL}/v2/otel
       headers:
@@ -155,7 +155,7 @@ alternateConfig:
       sending_queue:
         enabled: true
       timeout: 10s
-    otlphttp/observe/forward/trace:
+    otlp_http/observe/forward/trace:
       compression: zstd
       endpoint: ${env:OBSERVE_COLLECTION_URL}/v2/otel
       headers:
@@ -169,7 +169,7 @@ alternateConfig:
       sending_queue:
         enabled: true
       timeout: 10s
-    otlphttp/observe/otel_metrics:
+    otlp_http/observe/otel_metrics:
       compression: zstd
       endpoint: ${env:OBSERVE_COLLECTION_URL}/v2/otel
       headers:
@@ -246,7 +246,7 @@ alternateConfig:
       keys:
         - peer.db.name
         - peer.messaging.system
-    k8sattributes:
+    k8s_attributes:
       extract:
         labels:
           - from: pod
@@ -393,10 +393,10 @@ alternateConfig:
     pipelines:
       logs/observe-forward:
         exporters:
-          - otlphttp/observe/base
+          - otlp_http/observe/base
         processors:
           - memory_limiter
-          - k8sattributes
+          - k8s_attributes
           - batch
           - resourcedetection/cloud
           - resource/observe_common
@@ -408,7 +408,7 @@ alternateConfig:
           - prometheusremotewrite/observe
         processors:
           - memory_limiter
-          - k8sattributes
+          - k8s_attributes
           - deltatocumulative/observe
           - batch
           - resourcedetection/cloud
@@ -418,7 +418,7 @@ alternateConfig:
           - otlp/app-telemetry
       metrics/spanmetrics:
         exporters:
-          - otlphttp/observe/otel_metrics
+          - otlp_http/observe/otel_metrics
         processors:
           - memory_limiter
           - transform/remove_service_name_for_peer_metrics
@@ -430,7 +430,7 @@ alternateConfig:
           - spanmetrics
       metrics/spanmetrics/summary:
         exporters:
-          - otlphttp/observe/otel_metrics
+          - otlp_http/observe/otel_metrics
         processors:
           - memory_limiter
           - transform/remove_service_name_for_peer_metrics
@@ -442,11 +442,11 @@ alternateConfig:
           - spanmetrics/summary
       traces/observe-forward:
         exporters:
-          - otlphttp/observe/forward/trace
+          - otlp_http/observe/forward/trace
         processors:
           - filter/drop_long_spans
           - memory_limiter
-          - k8sattributes
+          - k8s_attributes
           - transform/add_span_status_code
           - transform/add_empty_service_attributes
           - batch
@@ -463,7 +463,7 @@ alternateConfig:
           - memory_limiter
           - filter/drop_long_spans
           - filter/drop_non_apm_spans
-          - k8sattributes
+          - k8s_attributes
           - resourcedetection/cloud
           - transform/shape_spans_for_red_metrics
           - transform/add_span_status_code
