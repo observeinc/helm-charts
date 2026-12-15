@@ -7,6 +7,9 @@ metadata:
 spec:
   mode: sidecar
   image: "ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:0.164.0"
+  args:
+    # Keep *.cpu.usage from the kubelet's UsageNanoCores, which Kubernetes Explorer reads.
+    feature-gates: "-receiver.kubeletstats.cpuUsageScrapeBased"
   env:
     - name: K8S_NODE_NAME
       valueFrom:
